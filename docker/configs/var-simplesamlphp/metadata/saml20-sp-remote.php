@@ -1,6 +1,9 @@
 <?php
-$metadata['https://nextcloud.local/index.php/apps/user_saml/saml/metadata'] = array (
-    'entityid' => 'https://nextcloud.local/index.php/apps/user_saml/saml/metadata',
+// Derive the domain suffix (e.g. ".local") from the host this container is reached by (sso${DOMAIN_SUFFIX}).
+// Apache in this image does not pass the container environment to PHP, so VIRTUAL_HOST only helps on the CLI.
+$domainSuffix = strstr(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? (getenv('VIRTUAL_HOST') ?: '')), '.') ?: '.local';
+$metadata['https://nextcloud' . $domainSuffix . '/index.php/apps/user_saml/saml/metadata'] = array (
+    'entityid' => 'https://nextcloud' . $domainSuffix . '/index.php/apps/user_saml/saml/metadata',
     'contacts' => 
     array (
     ),
@@ -11,7 +14,7 @@ $metadata['https://nextcloud.local/index.php/apps/user_saml/saml/metadata'] = ar
       0 => 
       array (
         'Binding' => 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST',
-        'Location' => 'https://nextcloud.local/index.php/apps/user_saml/saml/acs',
+        'Location' => 'https://nextcloud' . $domainSuffix . '/index.php/apps/user_saml/saml/acs',
         'index' => 1,
       ),
     ),
@@ -20,7 +23,7 @@ $metadata['https://nextcloud.local/index.php/apps/user_saml/saml/metadata'] = ar
       0 => 
       array (
         'Binding' => 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect',
-        'Location' => 'https://nextcloud.local/index.php/apps/user_saml/saml/sls',
+        'Location' => 'https://nextcloud' . $domainSuffix . '/index.php/apps/user_saml/saml/sls',
       ),
     ),
     'NameIDFormat' => 'urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified',
