@@ -1,4 +1,6 @@
 /.vscode
+/data/apps-extra/*
+!/data/apps-extra/.gitkeep
 /data/nginx/vhost.d/
 /data/ssl/
 /data/shared/
