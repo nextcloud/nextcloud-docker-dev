@@ -230,6 +230,15 @@ entries:
 # LDAP
 
 - attrs:
+    name: Nextcloud LDAP bind
+    password: nextcloud-ldap-bind
+    type: service_account
+  model: authentik_core.user
+  state: present
+  identifiers:
+    username: nextcloud-ldap-bind
+
+- attrs:
     authorization_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
     base_dn: DC=ldap,DC=goauthentik,DC=io
     bind_mode: cached
@@ -241,7 +250,9 @@ entries:
     uid_start_number: 2000
   conditions: []
   model: authentik_providers_ldap.ldapprovider
-  permissions: []
+  permissions:
+  - permission: search_full_directory
+    user: !Find [authentik_core.user, [username, nextcloud-ldap-bind]]
   state: present
   identifiers:
     pk: 20
@@ -258,42 +269,21 @@ entries:
   permissions: []
   state: present
 
-#- attrs:
-#    config:
-#      authentik_host: http://authentik.local/
-#      authentik_host_browser: ''
-#      authentik_host_insecure: false
-#      container_image: null
-#      docker_labels: null
-#      docker_map_ports: true
-#      docker_network: null
-#      kubernetes_disabled_components: []
-#      kubernetes_httproute_annotations: {}
-#      kubernetes_httproute_parent_refs: []
-#      kubernetes_image_pull_secrets: []
-#      kubernetes_ingress_annotations: {}
-#      kubernetes_ingress_class_name: null
-#      kubernetes_ingress_path_type: null
-#      kubernetes_ingress_secret_name: authentik-outpost-tls
-#      kubernetes_json_patches: null
-#      kubernetes_namespace: default
-#      kubernetes_replicas: 1
-#      kubernetes_service_type: ClusterIP
-#      log_level: info
-#      object_naming_template: ak-outpost-%(name)s
-#      refresh_interval: minutes=5
-#    managed: null
-#    name: Nextcloud LDAP
-#    providers:
-#    - 20
-#    service_connection: !Find [authentik_outposts.dockerserviceconnection, [name, Local Docker connection]]
-#    type: ldap
-#  conditions: []
-#  model: authentik_outposts.outpost
-#  permissions: []
-#  state: present
-#  identifiers:
-#    pk: 82b825ba-dcb8-44dc-9519-2c4f4f2491c5
-
+# The outpost container must join the compose network to reach authentik.local
+- attrs:
+    config:
+      authentik_host: http://authentik.local/
+      docker_map_ports: true
+      docker_network: master_default
+    providers:
+    - 20
+    service_connection: !Find [authentik_outposts.dockerserviceconnection, [name, Local Docker connection]]
+    type: ldap
+  conditions: []
+  model: authentik_outposts.outpost
+  permissions: []
+  state: present
+  identifiers:
+    name: nextcloud-ldap
 
 version: 1
