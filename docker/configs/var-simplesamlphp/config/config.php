@@ -1,4 +1,8 @@
 <?php
+
+// Derive the domain suffix (e.g. ".local") from the host this container is reached by (sso${DOMAIN_SUFFIX}).
+// Apache in this image does not pass the container environment to PHP, so VIRTUAL_HOST only helps on the CLI.
+$domainSuffix = strstr(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? (getenv('VIRTUAL_HOST') ?: '')), '.') ?: '.local';
 /* 
  * The configuration of SimpleSAMLphp
  * 
@@ -21,7 +25,7 @@ $config = array(
      * external url, no matter where you come from (direct access or via the
      * reverse proxy).
      */
-    'baseurlpath' => 'https://sso.local/simplesaml/',
+    'baseurlpath' => 'https://sso' . $domainSuffix . '/simplesaml/',
     'certdir' => 'cert/',
     'loggingdir' => 'log/',
     'datadir' => 'data/',

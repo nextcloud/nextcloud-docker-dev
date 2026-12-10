@@ -6,6 +6,7 @@ $virtualHost = explode(".", $virtualHost);
 if (count($virtualHost) > 0) {
 	$hostname = array_shift($virtualHost);
 }
+$domainSuffix = count($virtualHost) > 0 ? '.' . implode('.', $virtualHost) : '.local';
 
 $CONFIG=[
 	'debug' => true,
@@ -125,7 +126,7 @@ if ($primary === 'rustfs') {
 				'bucket' => 'nc-' . $hostname,
 				'key' => 'nextcloud',
 				'secret' => 'nextcloud',
-				'hostname' => 'rustfs.local',
+				'hostname' => 'rustfs' . $domainSuffix,
 				'port' => '80',
 				'proxy' => 'rustfs:9000',
 				'region' => 'us-east-1',
@@ -150,7 +151,7 @@ if ($primary === 'rustfs-multibucket') {
 				'bucket' => 'nc-' . $hostname,
 				'key' => 'nextcloud',
 				'secret' => 'nextcloud',
-				'hostname' => 'rustfs.local',
+				'hostname' => 'rustfs' . $domainSuffix,
 				'port' => '80',
 				'proxy' => 'rustfs:9000',
 				'region' => 'us-east-1',

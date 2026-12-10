@@ -146,13 +146,13 @@ configure_saml() {
 	OCC config:app:set user_saml type --value 'saml'
 
 	if [ "$GS_MODE" = "master" ]; then
-		OCC saml:config:set 1 --idp-singleSignOnService.url 'http://authentik.local/application/saml/portal/sso/binding/redirect/'
-		OCC saml:config:set 1 --idp-singleLogoutService.url 'http://authentik.local/if/session-end/portal/'
-		OCC saml:config:set 1 --idp-entityId 'https://portal.local/index.php/apps/user_saml/saml/metadata'
+		OCC saml:config:set 1 --idp-singleSignOnService.url "http://authentik${DOMAIN_SUFFIX}/application/saml/portal/sso/binding/redirect/"
+		OCC saml:config:set 1 --idp-singleLogoutService.url "http://authentik${DOMAIN_SUFFIX}/if/session-end/portal/"
+		OCC saml:config:set 1 --idp-entityId "https://portal${DOMAIN_SUFFIX}/index.php/apps/user_saml/saml/metadata"
 	else
-		OCC saml:config:set 1 --idp-singleSignOnService.url 'http://authentik.local/application/saml/nextcloud/sso/binding/redirect/'
-		OCC saml:config:set 1 --idp-singleLogoutService.url 'http://authentik.local/if/session-end/nextcloud/'
-		OCC saml:config:set 1 --idp-entityId 'https://nextcloud.local/index.php/apps/user_saml/saml/metadata'
+		OCC saml:config:set 1 --idp-singleSignOnService.url "http://authentik${DOMAIN_SUFFIX}/application/saml/nextcloud/sso/binding/redirect/"
+		OCC saml:config:set 1 --idp-singleLogoutService.url "http://authentik${DOMAIN_SUFFIX}/if/session-end/nextcloud/"
+		OCC saml:config:set 1 --idp-entityId "https://nextcloud${DOMAIN_SUFFIX}/index.php/apps/user_saml/saml/metadata"
 	fi
 
 	OCC saml:config:set 1 --general-uid_mapping 'http://schemas.goauthentik.io/2021/02/saml/username'
