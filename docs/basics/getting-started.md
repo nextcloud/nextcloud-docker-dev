@@ -24,6 +24,7 @@ See also the [detailed page](nc-history.md) for an overview of the options.
 This may take some time depending on your internet connection speed.
 
 Depending on your docker version you will need to use `docker-compose` instead of `docker compose` in the following commands.
+If you use Podman, use `podman compose` instead and see the [Podman documentation](podman.md).
 
 Once done you can start the Nextcloud container using:
 ```bash

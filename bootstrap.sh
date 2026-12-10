@@ -175,22 +175,44 @@ function is_installed() {
 echo
 echo "⏩ Performing system checks"
 
-is_installed docker
 is_installed git
 
-DCC=
-docker-compose version >/dev/null 2>/dev/null && DCC='docker-compose'
-docker compose version >/dev/null 2>/dev/null && DCC='docker compose'
+# shellcheck source=scripts/functions.sh
+source scripts/functions.sh
+DCC=$(get_docker_compose_command)
 
 if [ -z "$DCC" ]; then
 	echo "❌ Install docker-compose before running this script"
 	exit 1
 fi
 
+CONTAINER_ENGINE=docker
+[[ "$DCC" == podman* ]] && CONTAINER_ENGINE=podman
+is_installed "$CONTAINER_ENGINE"
+
 (
-	(docker ps 2>&1 >/dev/null && echo "✅ Docker is properly executable") ||
-		(echo "❌ Cannot run docker ps, you might need to check that your user is able to use docker properly" && exit 1)
+	("$CONTAINER_ENGINE" ps 2>&1 >/dev/null && echo "✅ $CONTAINER_ENGINE is properly executable") ||
+		(echo "❌ Cannot run $CONTAINER_ENGINE ps, you might need to check that your user is able to use $CONTAINER_ENGINE properly" && exit 1)
 ) | indent
+
+PODMAN_SOCKET=
+if [ "$CONTAINER_ENGINE" = podman ]; then
+	PODMAN_SOCKET=$(podman info --format '{{.Host.RemoteSocket.Path}}')
+	(
+		if [ -S "$PODMAN_SOCKET" ]; then
+			echo "✅ Podman API socket found at $PODMAN_SOCKET"
+		else
+			echo "❌ Podman API socket $PODMAN_SOCKET is missing, enable it with: systemctl --user enable --now podman.socket"
+			exit 1
+		fi
+
+		PORT_START_FILE=/proc/sys/net/ipv4/ip_unprivileged_port_start
+		if [ "$(podman info --format '{{.Host.Security.Rootless}}')" = true ] && [ -r "$PORT_START_FILE" ] && [ "$(cat "$PORT_START_FILE")" -gt 80 ]; then
+			echo "⚠️ Rootless Podman cannot listen on the ports 80 and 443, allow it with: sudo sysctl net.ipv4.ip_unprivileged_port_start=80"
+			echo "   To keep the setting after a reboot add it to a file in /etc/sysctl.d/"
+		fi
+	) | indent
+fi
 
 
 echo
@@ -212,6 +234,10 @@ SQL=mysql
 PRIMARY=local
 # other values: "database-pgsql"
 EOT
+	# Containers like the proxy access the container engine through this socket
+	if [ -n "$PODMAN_SOCKET" ] && [[ "$OSTYPE" == linux* ]]; then
+		echo "DOCKER_SOCKET=$PODMAN_SOCKET" >> .env
+	fi
 fi
 
 ./scripts/update-hosts
