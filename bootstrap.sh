@@ -64,6 +64,9 @@ done
 APPS_TO_INSTALL+=( "$@" )
 NEXTCLOUD_AUTOINSTALL_APPS+=( "$@" )
 
+# shellcheck source=scripts/functions.sh
+source scripts/functions.sh
+
 # Already executed
 if [ -f ".env" ]; then
 	echo "⏩ .env file found, so assuming you already ran this script."
@@ -94,6 +97,11 @@ if [ -f ".env" ]; then
 			echo "❌ $i repository path does not exist"
 		fi
 	done
+
+	if [ -z "${DOCKER_SOCKET:-}" ] && [[ "$OSTYPE" == linux* ]] && [ "$(get_container_engine)" = podman ]; then
+		echo "❌ DOCKER_SOCKET is not set, add the Podman API socket to your .env file:"
+		echo "   DOCKER_SOCKET=$(podman info --format '{{.Host.RemoteSocket.Path}}')"
+	fi
 
 	exit 0
 fi
@@ -175,22 +183,52 @@ function is_installed() {
 echo
 echo "⏩ Performing system checks"
 
-is_installed docker
 is_installed git
 
-DCC=
-docker-compose version >/dev/null 2>/dev/null && DCC='docker-compose'
-docker compose version >/dev/null 2>/dev/null && DCC='docker compose'
+CONTAINER_ENGINE=$(get_container_engine)
+DCC=$(get_docker_compose_command "$CONTAINER_ENGINE")
 
 if [ -z "$DCC" ]; then
 	echo "❌ Install docker-compose before running this script"
 	exit 1
 fi
 
+is_installed "$CONTAINER_ENGINE"
+
 (
-	(docker ps 2>&1 >/dev/null && echo "✅ Docker is properly executable") ||
-		(echo "❌ Cannot run docker ps, you might need to check that your user is able to use docker properly" && exit 1)
+	("$CONTAINER_ENGINE" ps 2>&1 >/dev/null && echo "✅ $CONTAINER_ENGINE is properly executable") ||
+		(echo "❌ Cannot run $CONTAINER_ENGINE ps, you might need to check that your user is able to use $CONTAINER_ENGINE properly" && exit 1)
 ) | indent
+
+PODMAN_SOCKET=
+if [ "$CONTAINER_ENGINE" = podman ]; then
+	PODMAN_SOCKET=$(podman info --format '{{.Host.RemoteSocket.Path}}')
+	(
+		if [ -S "$PODMAN_SOCKET" ]; then
+			echo "✅ Podman API socket found at $PODMAN_SOCKET"
+		else
+			echo "❌ Podman API socket $PODMAN_SOCKET is missing, enable it with: systemctl --user enable --now podman.socket"
+			exit 1
+		fi
+
+		PORT_START_FILE=/proc/sys/net/ipv4/ip_unprivileged_port_start
+		if [ "$(podman info --format '{{.Host.Security.Rootless}}')" = true ] && [ -r "$PORT_START_FILE" ]; then
+			PORT_START=$(cat "$PORT_START_FILE")
+			LOWEST_PORT=$PORT_START
+			LOW_PORTS=()
+			for PORT in "${PROXY_PORT_HTTP:-80}" "${PROXY_PORT_HTTPS:-443}"; do
+				if [ "$PORT" -lt "$PORT_START" ]; then
+					LOW_PORTS+=("$PORT")
+					[ "$PORT" -lt "$LOWEST_PORT" ] && LOWEST_PORT=$PORT
+				fi
+			done
+			if [ ${#LOW_PORTS[@]} -gt 0 ]; then
+				echo "⚠️ Rootless Podman cannot listen on the proxy port(s) ${LOW_PORTS[*]}, allow it with: sudo sysctl net.ipv4.ip_unprivileged_port_start=$LOWEST_PORT"
+				echo "   To keep the setting after a reboot add it to a file in /etc/sysctl.d/"
+			fi
+		fi
+	) | indent
+fi
 
 
 echo
@@ -212,6 +250,10 @@ SQL=mysql
 PRIMARY=local
 # other values: "database-pgsql"
 EOT
+	# Containers like the proxy access the container engine through this socket
+	if [ -n "$PODMAN_SOCKET" ] && [[ "$OSTYPE" == linux* ]]; then
+		echo "DOCKER_SOCKET=$PODMAN_SOCKET" >> .env
+	fi
 fi
 
 ./scripts/update-hosts

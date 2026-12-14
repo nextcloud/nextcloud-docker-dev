@@ -38,6 +38,7 @@ cd nextcloud-docker-dev
 ```
 
 Depending on your docker version you will need to use `docker-compose` instead of `docker compose` in the following commands.
+If you use Podman, use `podman compose` instead and see the [Podman documentation](https://nextcloud.github.io/nextcloud-docker-dev/basics/podman/).
 
 This may take some time depending on your internet connection speed.
 

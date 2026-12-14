@@ -1,3 +1,8 @@
+# Podman labels bind mounts for SELinux, which makes the source code and the
+# container engine socket unreadable for the containers.
+x-disable-selinux-labels: &disable-selinux-labels
+  - label=disable
+
 services:
 
   # Proxy for ssl termination and easier hostname access
@@ -7,6 +12,7 @@ services:
     ports:
       - "${IP_BIND:-127.0.0.1}:${PROXY_PORT_HTTP:-80}:80"
       - "${IP_BIND:-127.0.0.1}:${PROXY_PORT_HTTPS:-443}:443"
+    security_opt: *disable-selinux-labels
     volumes:
       - ${DOCKER_SOCKET-/var/run/docker.sock}:/tmp/docker.sock:ro
       - ./data/ssl/:/etc/nginx/certs
@@ -82,6 +88,7 @@ services:
       - 80
     environment:
       VIRTUAL_HOST: "proxy${DOMAIN_SUFFIX}"
+    security_opt: *disable-selinux-labels
     volumes:
       - ./docker/configs/haproxy.conf:/usr/local/etc/haproxy/haproxy.cfg:ro
 
@@ -100,6 +107,7 @@ services:
       BLACKFIRE_CLIENT_TOKEN:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -125,6 +133,7 @@ services:
       VIRTUAL_HOST: "nextcloud2${DOMAIN_SUFFIX}"
       PROTOCOL: ${PROTOCOL:-https}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -152,6 +161,7 @@ services:
       VIRTUAL_HOST: "nextcloud3${DOMAIN_SUFFIX}"
       PROTOCOL: ${PROTOCOL:-https}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -182,6 +192,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable16:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable16/apps-extra:/var/www/html/apps-extra'
@@ -212,6 +223,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable17:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable17/apps-extra:/var/www/html/apps-extra'
@@ -242,6 +254,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable18:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable18/apps-extra:/var/www/html/apps-extra'
@@ -272,6 +285,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable19:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable19/apps-extra:/var/www/html/apps-extra'
@@ -302,6 +316,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable20:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable20/apps-extra:/var/www/html/apps-extra'
@@ -333,6 +348,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable21:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable21/apps-extra:/var/www/html/apps-extra'
@@ -364,6 +380,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable22:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable22/apps-extra:/var/www/html/apps-extra'
@@ -395,6 +412,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable23:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable23/apps-extra:/var/www/html/apps-extra'
@@ -426,6 +444,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable24:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable24/apps-extra:/var/www/html/apps-extra'
@@ -457,6 +476,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable25:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable25/apps-extra:/var/www/html/apps-extra'
@@ -488,6 +508,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable26:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable26/apps-extra:/var/www/html/apps-extra'
@@ -519,6 +540,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable27:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable27/apps-extra:/var/www/html/apps-extra'
@@ -550,6 +572,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable28:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable28/apps-extra:/var/www/html/apps-extra'
@@ -581,6 +604,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable29:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable29/apps-extra:/var/www/html/apps-extra'
@@ -612,6 +636,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable30:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable30/apps-extra:/var/www/html/apps-extra'
@@ -643,6 +668,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable31:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable31/apps-extra:/var/www/html/apps-extra'
@@ -674,6 +700,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable32:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable32/apps-extra:/var/www/html/apps-extra'
@@ -705,6 +732,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable33:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable33/apps-extra:/var/www/html/apps-extra'
@@ -736,6 +764,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable35:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable35/apps-extra:/var/www/html/apps-extra'
@@ -767,6 +796,7 @@ services:
       NEXTCLOUD_TRUSTED_DOMAINS:
       PRIMARY: ${PRIMARY:-local}
       PHP_XDEBUG_MODE: ${PHP_XDEBUG_MODE:-develop}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${STABLE_ROOT_PATH}/stable34:/var/www/html'
       - '${STABLE_ROOT_PATH}/stable34/apps-extra:/var/www/html/apps-extra'
@@ -841,6 +871,7 @@ services:
     depends_on:
       - database-mariadb-primary
       - database-mariadb-replica
+    security_opt: *disable-selinux-labels
     volumes:
       - './docker/maxscale/my-maxscale.cnf:/etc/maxscale.cnf.d/my-maxscale.cnf'
     ports:
@@ -875,6 +906,7 @@ services:
       PGADMIN_CONFIG_SERVER_MODE: 'False'
       PGADMIN_SERVER_JSON_FILE: /pgadmin4/config/servers.json
       PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    security_opt: *disable-selinux-labels
     volumes:
       - "./data/pgadmin/config:/pgadmin4/config"
     depends_on:
@@ -896,6 +928,7 @@ services:
     environment:
       LDAP_DOMAIN: planetexpress.com
       LDAP_BASE_DN: dc=planetexpress,dc=com
+    security_opt: *disable-selinux-labels
     volumes:
       - ./data/ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom
 
@@ -919,6 +952,7 @@ services:
 
   saml:
     image: unicon/simplesamlphp 
+    security_opt: *disable-selinux-labels
     volumes:
       - ./docker/configs/var-simplesamlphp/config:/var/simplesamlphp/config
       - ./docker/configs/var-simplesamlphp/cert:/var/simplesamlphp/cert
@@ -1142,6 +1176,7 @@ services:
       SQL: 'mysql'
       GS_MODE: master
       PROTOCOL: ${PROTOCOL:-https}
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -1171,6 +1206,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       GS_MODE: slave
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -1201,6 +1237,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       GS_MODE: slave
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -1231,6 +1268,7 @@ services:
       ADDITIONAL_APPS_PATH:
       NEXTCLOUD_TRUSTED_DOMAINS:
       GS_MODE: slave
+    security_opt: *disable-selinux-labels
     volumes:
       - '${REPO_PATH_SERVER}:/var/www/html'
       - '${REPO_PATH_SERVER}/apps-extra:/var/www/html/apps-extra'
@@ -1327,6 +1365,7 @@ services:
     image: ghcr.io/nextcloud/nextcloud-appapi-dsp:release
     container_name: nextcloud-appapi-dsp-http
     network_mode: ${NETWORK_MODE:-master_default}
+    security_opt: *disable-selinux-labels
     volumes:
       - ${DOCKER_SOCKET-/var/run/docker.sock}:/var/run/docker.sock
     environment:
@@ -1343,6 +1382,7 @@ services:
     image: ghcr.io/nextcloud/nextcloud-appapi-dsp:release
     container_name: nextcloud-appapi-dsp-https
     network_mode: ${NETWORK_MODE:-host}
+    security_opt: *disable-selinux-labels
     volumes:
       - ${DOCKER_SOCKET-/var/run/docker.sock}:/var/run/docker.sock
       - ${CERT_PATH:-./data/ssl/app_api/app_api.pem}:/certs/cert.pem
@@ -1391,8 +1431,9 @@ services:
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.10.2}
     restart: unless-stopped
     user: root
+    security_opt: *disable-selinux-labels
     volumes:
-    - /var/run/docker.sock:/var/run/docker.sock
+    - ${DOCKER_SOCKET-/var/run/docker.sock}:/var/run/docker.sock
     - ./authentik-media:/media
     - ./authentik-certs:/certs
     - ./authentik-custom-templates:/templates
@@ -1418,6 +1459,7 @@ services:
     ports:
       - ${COMPOSE_PORT_HTTP:-9000}:9000
     restart: unless-stopped
+    security_opt: *disable-selinux-labels
     volumes:
     - ./authentik-media:/media
     - ./authentik-custom-templates:/templates
@@ -1432,6 +1474,7 @@ services:
       LOKI_RETENTION_PERIOD: ${LOKI_RETENTION_PERIOD:-168h}
     expose:
       - 3100
+    security_opt: *disable-selinux-labels
     volumes:
       - ./docker/configs/loki/config.yml:/etc/loki/config.yml:ro
       - loki_data:/loki
@@ -1450,6 +1493,7 @@ services:
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-master}
       VIRTUAL_HOST: "alloy${DOMAIN_SUFFIX}"
       VIRTUAL_PORT: 12345
+    security_opt: *disable-selinux-labels
     volumes:
       - ./docker/configs/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - ${DOCKER_SOCKET-/var/run/docker.sock}:/var/run/docker.sock:ro
@@ -1468,6 +1512,7 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
+    security_opt: *disable-selinux-labels
     volumes:
       - ./docker/configs/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./docker/configs/grafana/dashboards:/var/lib/grafana/dashboards:ro
