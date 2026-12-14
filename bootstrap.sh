@@ -64,6 +64,9 @@ done
 APPS_TO_INSTALL+=( "$@" )
 NEXTCLOUD_AUTOINSTALL_APPS+=( "$@" )
 
+# shellcheck source=scripts/functions.sh
+source scripts/functions.sh
+
 # Already executed
 if [ -f ".env" ]; then
 	echo "⏩ .env file found, so assuming you already ran this script."
@@ -94,6 +97,11 @@ if [ -f ".env" ]; then
 			echo "❌ $i repository path does not exist"
 		fi
 	done
+
+	if [ -z "${DOCKER_SOCKET:-}" ] && [[ "$OSTYPE" == linux* ]] && [ "$(get_container_engine)" = podman ]; then
+		echo "❌ DOCKER_SOCKET is not set, add the Podman API socket to your .env file:"
+		echo "   DOCKER_SOCKET=$(podman info --format '{{.Host.RemoteSocket.Path}}')"
+	fi
 
 	exit 0
 fi
@@ -177,17 +185,14 @@ echo "⏩ Performing system checks"
 
 is_installed git
 
-# shellcheck source=scripts/functions.sh
-source scripts/functions.sh
-DCC=$(get_docker_compose_command)
+CONTAINER_ENGINE=$(get_container_engine)
+DCC=$(get_docker_compose_command "$CONTAINER_ENGINE")
 
 if [ -z "$DCC" ]; then
 	echo "❌ Install docker-compose before running this script"
 	exit 1
 fi
 
-CONTAINER_ENGINE=docker
-[[ "$DCC" == podman* ]] && CONTAINER_ENGINE=podman
 is_installed "$CONTAINER_ENGINE"
 
 (
@@ -207,9 +212,20 @@ if [ "$CONTAINER_ENGINE" = podman ]; then
 		fi
 
 		PORT_START_FILE=/proc/sys/net/ipv4/ip_unprivileged_port_start
-		if [ "$(podman info --format '{{.Host.Security.Rootless}}')" = true ] && [ -r "$PORT_START_FILE" ] && [ "$(cat "$PORT_START_FILE")" -gt 80 ]; then
-			echo "⚠️ Rootless Podman cannot listen on the ports 80 and 443, allow it with: sudo sysctl net.ipv4.ip_unprivileged_port_start=80"
-			echo "   To keep the setting after a reboot add it to a file in /etc/sysctl.d/"
+		if [ "$(podman info --format '{{.Host.Security.Rootless}}')" = true ] && [ -r "$PORT_START_FILE" ]; then
+			PORT_START=$(cat "$PORT_START_FILE")
+			LOWEST_PORT=$PORT_START
+			LOW_PORTS=()
+			for PORT in "${PROXY_PORT_HTTP:-80}" "${PROXY_PORT_HTTPS:-443}"; do
+				if [ "$PORT" -lt "$PORT_START" ]; then
+					LOW_PORTS+=("$PORT")
+					[ "$PORT" -lt "$LOWEST_PORT" ] && LOWEST_PORT=$PORT
+				fi
+			done
+			if [ ${#LOW_PORTS[@]} -gt 0 ]; then
+				echo "⚠️ Rootless Podman cannot listen on the proxy port(s) ${LOW_PORTS[*]}, allow it with: sudo sysctl net.ipv4.ip_unprivileged_port_start=$LOWEST_PORT"
+				echo "   To keep the setting after a reboot add it to a file in /etc/sysctl.d/"
+			fi
 		fi
 	) | indent
 fi

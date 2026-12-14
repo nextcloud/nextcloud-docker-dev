@@ -20,19 +20,27 @@ sudo sysctl --system
 
 ## Setup
 
-`./bootstrap.sh` uses Podman if no Docker daemon is running. It checks the requirements above and adds the location of the Podman socket to your `.env` file:
+`./bootstrap.sh` and the scripts in `scripts/` use Podman if Docker is not installed, if no Docker daemon is running, or if the `docker` command is Podman's Docker emulation (`podman-docker`). If Docker is installed but its daemon is not running, they print a note that they use Podman.
+
+`./bootstrap.sh` checks the requirements above and adds the location of the Podman socket to the `.env` file it creates:
 
 ```bash
 DOCKER_SOCKET=/run/user/1000/podman/podman.sock
 ```
+
+If you already have a `.env` file, add this line yourself. Get the path of the socket with:
+
+```bash
+podman info --format '{{.Host.RemoteSocket.Path}}'
+```
+
+Running `./bootstrap.sh` again with an existing `.env` file reports a missing `DOCKER_SOCKET`.
 
 Use `podman compose` instead of `docker compose` for all commands, for example:
 
 ```bash
 podman compose up -d nextcloud
 ```
-
-The scripts in `scripts/` pick Podman automatically if no Docker daemon is running.
 
 ## Differences to Docker
 
