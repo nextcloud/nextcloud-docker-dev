@@ -63,4 +63,21 @@ Your app should be listed under the `Disabled` list.
 - [https://docs.docker.com/engine/reference/commandline/container_exec/](https://docs.docker.com/engine/reference/commandline/container_exec/)
 - [https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/occ_command.html#apps-commands-label](https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/occ_command.html#apps-commands-label)
 
+## Reinstall an instance from scratch
 
+`./scripts/reset-instance.sh` removes the container of an instance, its config, data and apps-writable volumes and its database, and installs Nextcloud again from its server checkout (admin/admin). It asks for confirmation first, `--yes` skips the question.
+
+```bash
+# The master instance (the nextcloud container)
+./scripts/reset-instance.sh
+# The stable28 instance, then enable an app whose code is in the instance
+./scripts/reset-instance.sh -a forms 28
+# Clone apps that are not in the instance from https://github.com/nextcloud/APP, build and enable them
+./scripts/reset-instance.sh -g activity,notifications -a forms 28
+# Also clone and build every app listed in shippedApps of core/shipped.json
+./scripts/reset-instance.sh --shipped -a forms
+```
+
+Before the installation, the script installs the PHP dependencies and builds the JavaScript of the app checkouts it enables when they are missing, in a Node container of the version the app asks for. Apps are cloned from `main`, or `master` for apps without `main`, for the master instance and from `stableVERSION` for a stable instance; `-g APP@BRANCH` picks another branch. Existing checkouts are kept.
+
+With `--shipped`, all shipped apps are checked out and built, but only the `defaultEnabled` ones are enabled by the installation; enable others with `occ app:enable`. Apps without a public repository are skipped with a warning. See `./scripts/reset-instance.sh --help` for all options.
