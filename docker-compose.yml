@@ -836,7 +836,8 @@ services:
       - mysql:/var/lib/mysql
 
   database-mariadb-primary:
-    image: docker.io/bitnami/mariadb:10.6
+    # The public Bitnami catalog moved to bitnamilegacy
+    image: docker.io/bitnamilegacy/mariadb:10.6
     ports:
       - "${IP_BIND:-127.0.0.1}:3306:3306"
     volumes:
@@ -851,7 +852,8 @@ services:
       - MARIADB_DATABASE=nextcloud
 
   database-mariadb-replica:
-    image: docker.io/bitnami/mariadb:10.6
+    # The public Bitnami catalog moved to bitnamilegacy
+    image: docker.io/bitnamilegacy/mariadb:10.6
     ports:
       - "${IP_BIND:-127.0.0.1}:3306:3306"
     depends_on:
@@ -1072,18 +1074,21 @@ services:
       - document_log:/var/log/onlyoffice
 
   minio:
-    image: minio/minio
+    # MinIO withdrew its community images, the Bitnami catalog still publishes them
+    image: docker.io/bitnamilegacy/minio:latest
     environment:
       VIRTUAL_HOST: minio${DOMAIN_SUFFIX}
       VIRTUAL_PORT: 9000
       MINIO_ROOT_USER: nextcloud
       MINIO_ROOT_PASSWORD: nextcloud
       MINIO_BROWSER_REDIRECT_URL: ${PROTOCOL}://minio${DOMAIN_SUFFIX}
+      # The image disables the web UI unless told otherwise
+      MINIO_BROWSER: 'on'
     ports:
       - "9001:9001"
     volumes:
-      - objectstorage_minio:/data
-    command: server /data --console-address :9001
+      # The image keeps its data below /bitnami
+      - objectstorage_minio:/bitnami/minio/data
 
   rustfs:
     image: rustfs/rustfs:latest
